@@ -1,93 +1,197 @@
-# Social Network Regulation
+# Social Network Content Moderation - Max Heap Implementation
 
+## Project Overview
 
+This project implements a **Max Heap** data structure to manage content moderation for a social network. The system prioritizes posts by risk level, allowing regulatory teams to process the most dangerous content first.
 
-## Getting started
+---
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+## Problem Statement
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+A social network receives billions of posts daily. A bot scans posts and assigns risk levels. The regulatory team has **limited storage capacity** and must:
+- Store posts with the highest risk levels
+- Process the riskiest posts first
+- Handle capacity overflow by removing lowest-risk posts
 
-## Add your files
+---
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/ee/gitlab-basics/add-file.html#add-a-file-using-the-command-line) or push an existing Git repository with the following command:
+## Data Structure Choice: Max Heap
+
+### Why Max Heap?
+- **O(1)** access to maximum risk post
+- **O(log K)** insertion and extraction
+- **Cache-friendly** array-based implementation
+- Optimal for priority queue operations
+
+### Complexity Analysis
+
+| Operation | Time Complexity| Space Complexity|
+|-----------|----------------|------------------|
+| `create()` | O(1)          | O(K)             |
+| `insert()` | O(log K)      | O(1)             |
+| `extractMax()` | O(log K)  | O(1)             |
+| `getMax()` | O(1)          | O(1)             |
+| `deleteMin()` | O(K)       | O(1)             |
+| `getMin()` | O(K)          | O(1)             |
+| `isEmpty()`| O(1)          | O(1)             |
+| `isFull()` | O(1)          | O(1)             |
+
+**Overall:** O(N log K) for processing N posts with capacity K
+
+---
+
+## Project Structure
 
 ```
-cd existing_repo
-git remote add origin https://git.unistra.fr/davitadze/social-network-regulation.git
-git branch -M main
-git push -uf origin main
+.
+├── docs/              # Documentation and session reports
+├── include/           # Header files
+│   └── maxheap.h
+├── src/               # Source implementation
+│   └── maxheap.c
+├── tests/             # Unit tests
+│   └── test_maxheap.c
+├── build/             # Compiled object files (generated)
+├── Makefile           # Build configuration
+├── .gitignore         # Git ignore rules
+└── README.md          # This file
 ```
 
-## Integrate with your tools
 
-- [ ] [Set up project integrations](https://git.unistra.fr/davitadze/social-network-regulation/-/settings/integrations)
+## Building the Project
 
-## Collaborate with your team
+### Compile
+```bash
+make
+```
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/ee/user/project/merge_requests/merge_when_pipeline_succeeds.html)
+### Run Tests
+```bash
+make run
+```
 
-## Test and Deploy
+### Clean Build Files
+```bash
+make clean
+```
 
-Use the built-in continuous integration in GitLab.
+---
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/index.html)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+## Implementation Details
 
-***
+### Data Structures
 
-# Editing this README
+```c
+typedef struct {
+    int id;
+    void* risk;  // Generic pointer for flexible risk types
+} Post;
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+typedef struct {
+    Post posts[MAX_CAPACITY];
+    unsigned int indexMin;  // Index of minimum risk post
+    unsigned int size;      // Current number of posts
+} MaxHeap;
+```
 
-## Suggestions for a good README
+### Key Features
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+1. **Array-based Implementation**: Uses implicit tree structure with index arithmetic
+   - Parent: `⌊(i-1)/2⌋`
+   - Left child: `2i + 1`
+   - Right child: `2i + 2`
 
-## Name
-Choose a self-explaining name for your project.
+2. **Minimum Tracking**: Maintains `indexMin` to efficiently handle capacity overflow
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+3. **Generic Risk Type**: Uses `void*` to support different risk representations
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+### Algorithms
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+#### HeapifyUp (after insertion)
+Bubbles up element to maintain heap property:
+```
+while element > parent:
+    swap element with parent
+    move up
+```
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+#### HeapifyDown (after extraction)
+Sinks down element to maintain heap property:
+```
+while element < largest child:
+    swap element with largest child
+    move down
+```
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+---
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+## Testing
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+### Test Coverage
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+The test suite includes 8 comprehensive unit tests:
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+1. **Test 1**: `create()` - Verify initialization
+2. **Test 2**: `insert()` single element
+3. **Test 3**: `insert()` multiple elements
+4. **Test 4**: `extractMax()` functionality
+5. **Test 5**: `getMin()` / `deleteMin()` operations
+6. **Test 6**: Capacity management
+7. **Test 7**: Edge cases (identical risks, zero risk)
+8. **Test 8**: Heap property verification
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+### Running Tests
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+```bash
+make run
+```
 
-## License
-For open source projects, say how it is licensed.
+Expected output:
+```
+=== Running MaxHeap Unit Tests ===
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+Test 1: create() ... PASSED
+Test 2: insert() - Single Element ... PASSED
+Test 3: insert() - Multiple Elements ... PASSED
+...
+=== All Tests PASSED ===
+```
+
+---
+
+## API Reference
+
+### Core Operations
+
+#### `MaxHeap create()`
+Creates and initializes an empty heap.
+
+#### `void insert(MaxHeap* heap, Post post)`
+Inserts a post into the heap. Maintains heap property.
+- **Precondition**: `size < MAX_CAPACITY`
+
+#### `Post extractMax(MaxHeap* heap)`
+Removes and returns the highest risk post.
+- **Precondition**: `size > 0`
+
+#### `Post getMax(MaxHeap* heap)`
+Returns the highest risk post without removing it.
+- **Precondition**: `size > 0`
+
+#### `void deleteMin(MaxHeap* heap)`
+Removes the lowest risk post (for capacity management).
+- **Precondition**: `size > 0`
+
+#### `Post getMin(MaxHeap* heap)`
+Returns the lowest risk post without removing it.
+- **Precondition**: `size > 0`
+
+#### `bool isEmpty(MaxHeap* heap)`
+Checks if the heap is empty.
+
+#### `bool isFull(MaxHeap* heap)`
+Checks if the heap has reached maximum capacity.
+
+---
+
+

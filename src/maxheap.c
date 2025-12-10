@@ -3,10 +3,19 @@
 #include <stdlib.h>
 #include <limits.h>
 
+unsigned long comparison_count = 0;
+unsigned long swap_count = 0;
+
+void resetCounters() {
+    comparison_count = 0;
+    swap_count = 0;
+}
+
 /**
  * Helper function to compare two risks (assumes int* for this implementation)
  */
 int compareRisk(void* risk1, void* risk2) {
+    comparison_count++;  // Count comparisons
     if (risk1 == NULL || risk2 == NULL) return 0;
     return *(int*)risk1 - *(int*)risk2;
 }
@@ -15,6 +24,7 @@ int compareRisk(void* risk1, void* risk2) {
  * Helper function to swap two posts
  */
 static void swap(Post* a, Post* b) {
+    swap_count++;  // Count swaps
     Post temp = *a;
     *a = *b;
     *b = temp;
@@ -97,7 +107,7 @@ void insert(MaxHeap* heap, Post post) {
     heapifyUp(heap, heap->size);
     heap->size++;
     
-    updateIndexMin(heap);
+    // Note: indexMin updated lazily in getMin() to maintain O(log K) complexity
 }
 
 Post extractMax(MaxHeap* heap) {
@@ -114,9 +124,9 @@ Post extractMax(MaxHeap* heap) {
     
     if (heap->size > 0) {
         heapifyDown(heap, 0);
-        updateIndexMin(heap);
     }
     
+    // Note: indexMin updated lazily in getMin() to maintain O(log K) complexity
     return maxPost;
 }
 
@@ -160,6 +170,8 @@ Post getMin(MaxHeap* heap) {
         return empty;
     }
     
+    // Lazy update: only compute when needed
+    updateIndexMin(heap);
     return heap->posts[heap->indexMin];
 }
 

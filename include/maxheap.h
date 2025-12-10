@@ -23,6 +23,17 @@ typedef struct {
 } MaxHeap;
 
 /**
+ * Global counters for performance analysis
+ */
+extern unsigned long comparison_count;
+extern unsigned long swap_count;
+
+/**
+ * Reset performance counters
+ */
+void resetCounters();
+
+/**
  * Creates and initializes an empty MaxHeap
  * @return An initialized empty MaxHeap with size 0
  */

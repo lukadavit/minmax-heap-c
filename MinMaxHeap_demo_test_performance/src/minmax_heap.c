@@ -12,6 +12,31 @@
  * - Odd levels (1, 3, 5...) are MIN levels
  * - Root contains maximum element
  * - Children of root contain minimum element
+ * 
+ * ============================================================================
+ * Min-Max Heap Structure (Array-based representation)
+ * ============================================================================
+ * 
+ *                        [0] MAX (root = maximum)
+ *                       /   \
+ *                    [1]     [2]   MIN level (minimum is at [1] or [2])
+ *                   /  \     /  \
+ *                [3]   [4] [5]  [6]  MAX level
+ *               / \   / \
+ *            [7][8] [9][10]          MIN level
+ * 
+ * Array index formula:
+ *   - Parent of i: (i - 1) / 2
+ *   - Left child of i: 2 * i + 1
+ *   - Right child of i: 2 * i + 2
+ *   - Level of i: floor(log2(i + 1))
+ * 
+ * Key Operations:
+ *   - insert(): Add at end, bubbleUp to restore property
+ *   - extractMax(): Remove root, move last to root, trickleDown
+ *   - extractMin(): Remove min child, move last there, trickleDown
+ * 
+ * ============================================================================
  */
 
 /* ============================================================================
@@ -205,38 +230,65 @@ static int findMaxDescendant(MinMaxHeap *heap, int i) {
  * @brief Bubble up element at min level
  * @param heap Pointer to the heap
  * @param i Index to start bubbling from
+ * 
+ * Algorithm:
+ * =========
+ * When a new element is inserted at a MIN level, two scenarios can occur:
+ * 
+ * Scenario 1: Element is LARGER than its parent (at MAX level)
+ *   - The element violates the MAX level property of its parent
+ *   - Swap with parent, then continue bubbling up through MAX levels
+ *   - Compare with grandparent (also MAX level), swap if larger
+ * 
+ * Scenario 2: Element is SMALLER or equal to its parent
+ *   - The element belongs on a MIN level
+ *   - Bubble up through MIN levels by comparing with grandparent
+ *   - Swap if smaller than grandparent (also MIN level)
+ * 
+ * Why grandparent? Because grandparent is at the same "type" of level
+ * (both MIN or both MAX), so we compare within the same constraint.
  */
 static void bubbleUpMin(MinMaxHeap *heap, int i) {
-    // Check if we need to swap with parent (which is at max level)
+    /*
+     * Step 1: Check if current element should be on a MAX level instead.
+     * This happens when element at MIN level is LARGER than its parent
+     * (which is at a MAX level). If so, they're swapped.
+     */
     if (i > 0) {
         int p = parent(i);
         if (heap->posts[i].risk > heap->posts[p].risk) {
+            /* Element is larger than parent - swap to MAX level */
             swap(&heap->posts[i], &heap->posts[p]);
-            // Now continue bubbling up at max levels
-            i = p;
+            i = p;  /* Now we're at a MAX level, continue bubbling */
             
-            // Bubble up through max levels (compare with grandparent)
-            while (i > 2) {
-                int gp = parent(parent(i));
+            /*
+             * Step 1b: Continue bubbling up through MAX levels.
+             * Compare with grandparent (also MAX level) and swap if larger.
+             */
+            while (i > 2) {  /* i > 2 ensures grandparent exists */
+                int gp = parent(parent(i));  /* Grandparent index */
                 if (heap->posts[i].risk > heap->posts[gp].risk) {
                     swap(&heap->posts[i], &heap->posts[gp]);
                     i = gp;
                 } else {
-                    break;
+                    break;  /* Heap property satisfied */
                 }
             }
             return;
         }
     }
     
-    // Bubble up through min levels (compare with grandparent)
-    while (i > 2) {
-        int gp = parent(parent(i));
+    /*
+     * Step 2: Element belongs on MIN level - bubble up through MIN levels.
+     * Compare with grandparent (also MIN level) and swap if SMALLER.
+     */
+    while (i > 2) {  /* i > 2 ensures grandparent exists */
+        int gp = parent(parent(i));  /* Grandparent index */
         if (heap->posts[i].risk < heap->posts[gp].risk) {
             swap(&heap->posts[i], &heap->posts[gp]);
             i = gp;
         } else {
-            break;
+            break;  /* Heap property satisfied */
         }
     }
 }

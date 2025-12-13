@@ -22,6 +22,26 @@ This will:
 
 ---
 
+## Structure Comparison Graphs
+
+```bash
+# Generate comparison graphs for BST vs Max Heap vs Min-Max Heap
+make compare
+```
+
+This will generate **6 comparison PNG graphs**:
+
+| Graph | Description |
+|-------|-------------|
+| `comparison_insert_time.png` | Insert operation comparison |
+| `comparison_getmin_time.png` | GetMin comparison (shows Min-Max Heap wins!) |
+| `comparison_getmax_time.png` | GetMax comparison |
+| `comparison_space.png` | Space complexity comparison |
+| `comparison_overview.png` | Complete overview with table |
+| `comparison_winner_table.png` | Summary showing Min-Max Heap as winner |
+
+---
+
 ## Requirements
 
 **Python 3** with the following packages:

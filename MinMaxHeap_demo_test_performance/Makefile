@@ -97,6 +97,15 @@ visualize: performance
 	@echo "=========================================="
 	@python3 visualize.py || (echo "Error: Python3 or required packages not found." && echo "Install with: pip3 install pandas matplotlib numpy" && false)
 
+# Generate comparison graphs for all 3 structures
+.PHONY: compare
+compare:
+	@echo ""
+	@echo "=========================================="
+	@echo "Generating Structure Comparison Graphs..."
+	@echo "=========================================="
+	@python3 visualize_comparison.py || (echo "Error: Python3 or required packages not found." && echo "Install with: pip3 install pandas matplotlib numpy" && false)
+
 # Run all tests
 .PHONY: test-all
 test-all: test performance
@@ -140,7 +149,8 @@ help:
 	@echo "  demo         - Run demonstration program"
 	@echo "  test         - Run unit tests"
 	@echo "  performance  - Run performance tests"
-	@echo "  visualize    - Generate performance graphs (requires Python3)"
+	@echo "  visualize    - Generate MinMaxHeap-only performance graphs"
+	@echo "  compare      - Generate 3-structure comparison graphs"
 	@echo "  test-all     - Run all tests (unit + performance)"
 	@echo "  clean        - Remove build artifacts"
 	@echo "  rebuild      - Clean and rebuild everything"

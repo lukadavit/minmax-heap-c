@@ -56,16 +56,23 @@ social_network_project/
 ├── src/
 │   └── minmax_heap.c          # Implementation of min-max heap
 ├── tests/
-│   ├── test_minmax_heap.c     # Unit tests (49 test cases)
-│   └── performance_test.c     # Performance benchmarks
+│   ├── test_minmax_heap.c     # Unit tests (66 test cases)
+│   ├── performance_test.c     # Performance benchmarks
+│   └── comparison_structs.h   # BST and MaxHeap for comparison
 ├── docs/
 │   ├── 1_complexity_analysis.md              # Theoretical complexity analysis
 │   ├── 2_correction_tests_design.md          # Test design documentation
 │   ├── 3_c_test_validation.md                # Test implementation guide
 │   ├── 4_performance_evaluation.md           # Performance evaluation strategy
-│   └── 5_experimental_validation_protocol.md # Experimental validation protocol
+│   ├── 5_experimental_validation_protocol.md # Experimental validation protocol
+│   ├── 6_relating_tests_to_complexity.md     # Relating tests to complexity
+│   ├── 7_comparison_structures.md            # BST vs MaxHeap vs MinMaxHeap
+│   ├── 8_complexity_performance_explanation.md # Detailed analysis
+│   └── 9_project_summary.md                  # Quick reference summary
 ├── build/                     # Object files (generated)
 ├── bin/                       # Executables (generated)
+├── visualize.py               # MinMaxHeap performance graphs
+├── visualize_comparison.py    # 3-structure comparison graphs
 ├── Makefile                   # Build automation
 └── README.md                  # This file
 ```
@@ -118,6 +125,12 @@ make test
 
 # Build and run performance tests
 make performance
+
+# Generate MinMaxHeap-only performance graphs
+make visualize
+
+# Generate 3-structure comparison graphs (BST vs MaxHeap vs MinMaxHeap)
+make compare
 
 # Run all tests
 make test-all
@@ -208,11 +221,24 @@ The project includes Python scripts to generate graphs comparing experimental re
 make visualize
 ```
 
-This generates 3 PNG graphs:
+This generates performance graphs for the MinMaxHeap implementation.
 
-- **time_complexity.png** - Time performance vs theoretical O(log K) and O(1)
-- **space_complexity.png** - Space usage vs theoretical O(K)
-- **combined_analysis.png** - Complete performance overview
+### Structure Comparison
+
+To compare all 3 data structures (BST vs Max Heap vs Min-Max Heap):
+
+```bash
+make compare
+```
+
+This generates 6 comparison PNG graphs:
+
+- **comparison_insert_time.png** - Insert operation comparison
+- **comparison_getmin_time.png** - GetMin comparison (critical difference!)
+- **comparison_getmax_time.png** - GetMax comparison  
+- **comparison_space.png** - Space complexity comparison
+- **comparison_overview.png** - Complete overview with complexity table
+- **comparison_winner_table.png** - Summary showing Min-Max Heap as winner
 
 **Requirements:** Python 3 with pandas, matplotlib, numpy
 

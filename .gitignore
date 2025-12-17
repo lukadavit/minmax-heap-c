@@ -29,3 +29,6 @@ Thumbs.db
 *.a
 *.so
 *.dylib
+
+# venv
+venv/

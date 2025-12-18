@@ -30,6 +30,7 @@ OBJECTS = $(BUILD_DIR)/minmax_heap.o
 TEST_EXEC = $(BIN_DIR)/test_minmax_heap
 PERF_EXEC = $(BIN_DIR)/performance_test
 DEMO_EXEC = $(BIN_DIR)/demo
+COMP_EXEC = $(BIN_DIR)/comparison_test
 
 # Default target
 .PHONY: all
@@ -60,6 +61,11 @@ $(PERF_EXEC): $(OBJECTS) $(PERF_SOURCES) $(HEADERS)
 $(DEMO_EXEC): $(OBJECTS) demo.c $(HEADERS)
 	@echo "Building demo executable..."
 	$(CC) $(CFLAGS) -I$(INCLUDE_DIR) demo.c $(OBJECTS) -o $@ $(LDFLAGS)
+
+# Build comparison test executable
+$(COMP_EXEC): $(OBJECTS) $(TEST_DIR)/comparison_test.c $(HEADERS) $(TEST_DIR)/comparison_structs.h
+	@echo "Building comparison test executable..."
+	$(CC) $(CFLAGS) -I$(INCLUDE_DIR) $(TEST_DIR)/comparison_test.c $(OBJECTS) -o $@ $(LDFLAGS)
 
 # Run demo
 .PHONY: demo
@@ -99,7 +105,12 @@ visualize: performance
 
 # Generate comparison graphs for all 3 structures
 .PHONY: compare
-compare:
+compare: $(COMP_EXEC)
+	@echo ""
+	@echo "=========================================="
+	@echo "Running Comparison Test..."
+	@echo "=========================================="
+	@./$(COMP_EXEC)
 	@echo ""
 	@echo "=========================================="
 	@echo "Generating Structure Comparison Graphs..."
